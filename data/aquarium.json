@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "fish": {
+    "name": "Bloop",
+    "color": "#7ef5c2",
+    "speed": 1
+  },
+  "environment": {
+    "light": true,
+    "bubbles": true,
+    "plants": true
+  },
+  "display": {
+    "width": 480,
+    "height": 320,
+    "mirror": false
+  }
+}
