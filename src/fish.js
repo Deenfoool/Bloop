@@ -33,7 +33,7 @@ export function drawFish(ctx,x,y,dir,phase,color,eating,z=0,velocity=[dir,0,0]){
  const points=[];
  for(let n=1;n<stroke.length;n++){
  const a=stroke[n-1],b=stroke[n];
- const steps=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.5));
+ const steps=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.0));
  for(let k=0;k<steps;k++){
  const t=k/steps;points.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
  }
@@ -45,7 +45,7 @@ export function drawFish(ctx,x,y,dir,phase,color,eating,z=0,velocity=[dir,0,0]){
  for(let j=-2;j<=2;j++){
  const t=j/2;
  const p=project(u+ax*size,ay*size,wave+t*span);
- const radius=(.85+.65*Math.sqrt(Math.max(0,1-t*t)))*260/(260-p[2]);
+ const radius=(.55+.40*Math.sqrt(Math.max(0,1-t*t)))*260/(260-p[2]);
  faces.push({p,z:p[2],radius,shade:.38+.62*Math.sqrt(Math.max(0,1-t*t))});
  }
  }
