@@ -1,28 +1,42 @@
-// Reference silhouette traced in source-image coordinates (head left).
-const head=[[43,160],[55,146],[76,130],[98,118],[134,109],[136,213],[109,211],[83,201],[61,183]];
-const body=[[134,105],[160,99],[207,98],[247,105],[278,119],[299,139],[311,151],[311,165],[296,181],[270,201],[236,216],[198,224],[164,221],[134,213]];
-const dorsal=[[136,101],[151,87],[173,70],[194,59],[205,58],[207,83],[214,98]];
-const ventral=[[139,215],[154,237],[174,257],[198,269],[194,244],[194,222]];
-const tail=[[307,153],[327,130],[348,112],[366,103],[357,125],[345,146],[340,158],[347,179],[357,198],[366,213],[350,205],[330,185],[307,165]];
-function inside(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;}
-const dots=[],scales=[];
-for(let y=58;y<=270;y+=4)for(let x=43;x<=366;x+=4){
- const h=inside(x,y,head),fin=inside(x,y,dorsal)||inside(x,y,ventral),t=inside(x,y,tail);
- if(!(h||fin||t)||h&&((x-83)**2+(y-150)**2<105))continue;
- const set=h?'#:+.o':'::.+;';dots.push([x,y,set[Math.abs((x*13+y*7)|0)%set.length],t,h?.9:.75]);
-}
-for(let r=0;r<12;r++)for(let c=0;c<12;c++){
- const x=143+c*15+(r%2)*6,y=106+r*10;
- if(inside(x,y,body)&&inside(x-5,y,body)&&inside(x+5,y,body))scales.push([x,y,['<=>','<o>','<:>','<+>'][(r+c)%4]]);
-}
-export function drawFish(ctx,x,y,dir,phase,color,eating){
- ctx.save();ctx.translate(x,y);ctx.scale(-dir*.48,.48);ctx.rotate(Math.sin(phase*2)*.018);ctx.translate(-205,-163);
- const a=ctx.globalAlpha;ctx.textAlign='center';ctx.textBaseline='middle';const rgb=/^#([0-9a-f]{6})$/i.exec(color);const bright=rgb?'#'+rgb[1].match(/../g).map(v=>Math.round(parseInt(v,16)*.72+255*.28).toString(16).padStart(2,'0')).join(''):color;ctx.fillStyle=bright;
- function ink(ch,x,y,size,opacity){ctx.font='bold '+size+'px monospace';ctx.globalAlpha=a*Math.min(1,opacity*1.35);ctx.fillText(ch,x,y);}
- for(const [x,y,ch,t,o] of dots){const w=t?Math.sin(phase*8)*(x-307)/59:0;ink(ch,x+w*5,y+w*8,7.5,o);}
- for(const [x,y,ch] of scales)ink(ch,x,y+Math.sin(phase*4+x*.03)*.65,9,1);
- ink(phase%7>6.86?'-':'O',83,150,24,1);
- if(phase%7<=6.86){ctx.fillStyle='#eafff5';ink('.',81,146,10,1);ctx.fillStyle=bright;}
- ink(eating&&Math.sin(phase*10)>.5?'o':'-',48,163,8,.9);
+// Native ASCII fish: eight glyphs, articulated in 3D, no mesh or frame atlas.
+const glyphs = [...'<°))))><'];
+let yaw = Math.PI;
+let previous = null;
+export function drawFish(ctx,x,y,dir,phase,color,eating) {
+ const dt = previous === null ? 0 : Math.max(0,Math.min(.05,phase-previous));
+ previous = phase;
+ const target = (dir>0?Math.PI:0) + Math.sin(phase*.9)*.35;
+ const delta = Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw));
+ yaw += delta*Math.min(1,dt*6);
+ const cy=Math.cos(yaw), sy=Math.sin(yaw);
+ const depth=1+Math.sin(phase*.55)*.12;
+ const points=[];
+ for(let i=0;i<glyphs.length;i++){
+   const u=(i-3.5)*12;
+   const bend=Math.max(0,i-2);
+   const z=Math.sin(phase*7-i*.72)*bend*1.65;
+   const v=Math.sin(phase*3-i*.5)*bend*.35;
+   const px=u*cy+z*sy, pz=-u*sy+z*cy;
+   const scale=depth*220/(220-pz);
+   points.push({i,px,pz,v,scale});
+ }
+ points.sort((a,b)=>a.pz-b.pz);
+ ctx.save();
+ const alpha=ctx.globalAlpha;
+ ctx.translate(x,y);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const p of points){
+   let ch=glyphs[p.i];
+   if(cy<0)ch=({'<':'>','>':'<',')':'('})[ch]||ch;
+   if(p.i===0&&eating&&Math.sin(phase*12)>0)ch='o';
+   ctx.globalAlpha=alpha*(.78+.22*(p.pz+50)/100);
+   ctx.fillStyle=color;
+   ctx.font='bold '+Math.round(20*p.scale)+'px monospace';
+   ctx.save();
+   ctx.translate(Math.round(p.px*p.scale),Math.round(p.v*p.scale));
+   ctx.scale(Math.max(.28,Math.abs(cy)),1);
+   ctx.fillText(ch,0,0);
+   ctx.restore();
+ }
  ctx.restore();
 }
