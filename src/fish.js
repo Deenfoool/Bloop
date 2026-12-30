@@ -17,12 +17,12 @@ for(let r=0;r<12;r++)for(let c=0;c<12;c++){
 }
 export function drawFish(ctx,x,y,dir,phase,color,eating){
  ctx.save();ctx.translate(x,y);ctx.scale(-dir*.48,.48);ctx.rotate(Math.sin(phase*2)*.018);ctx.translate(-205,-163);
- const a=ctx.globalAlpha;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
- function ink(ch,x,y,size,opacity){ctx.font=size+'px monospace';ctx.globalAlpha=a*opacity;ctx.fillText(ch,x,y);}
- for(const [x,y,ch,t,o] of dots){const w=t?Math.sin(phase*8)*(x-307)/59:0;ink(ch,x+w*5,y+w*8,6,o);}
- for(const [x,y,ch] of scales)ink(ch,x,y+Math.sin(phase*4+x*.03)*.65,7.5,.9);
- ink(phase%7>6.86?'-':'O',83,150,22,1);
- if(phase%7<=6.86){ctx.fillStyle='#eafff5';ink('.',81,146,10,1);ctx.fillStyle=color;}
+ const a=ctx.globalAlpha;ctx.textAlign='center';ctx.textBaseline='middle';const rgb=/^#([0-9a-f]{6})$/i.exec(color);const bright=rgb?'#'+rgb[1].match(/../g).map(v=>Math.round(parseInt(v,16)*.72+255*.28).toString(16).padStart(2,'0')).join(''):color;ctx.fillStyle=bright;
+ function ink(ch,x,y,size,opacity){ctx.font='bold '+size+'px monospace';ctx.globalAlpha=a*Math.min(1,opacity*1.35);ctx.fillText(ch,x,y);}
+ for(const [x,y,ch,t,o] of dots){const w=t?Math.sin(phase*8)*(x-307)/59:0;ink(ch,x+w*5,y+w*8,7.5,o);}
+ for(const [x,y,ch] of scales)ink(ch,x,y+Math.sin(phase*4+x*.03)*.65,9,1);
+ ink(phase%7>6.86?'-':'O',83,150,24,1);
+ if(phase%7<=6.86){ctx.fillStyle='#eafff5';ink('.',81,146,10,1);ctx.fillStyle=bright;}
  ink(eating&&Math.sin(phase*10)>.5?'o':'-',48,163,8,.9);
  ctx.restore();
 }
