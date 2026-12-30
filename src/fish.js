@@ -1,31 +1,23 @@
-// Multiline ASCII sprite. Tail and fins articulate independently.
-const rows=[
-"              /\\",
-"         ____/::\\___",
-"  /\\   / .:.:.:.:. \\",
-" /::\\_/ .:.:.:.:. (o)\\",
-"<::::<  .:.:.:.:.  >   >",
-" \\::/ \\ .:.:.:.:. ___/",
-"  \\/   \\____  ____/",
-"             \\/"
+// Compact, coherent ASCII silhouettes; tail changes as a complete shape.
+const frames=[
+["       _","   ___/ \\__","\\ /        o\\"," >    )      >","/ \\_________/","      \\_/"],
+["       _","   ___/ \\__","  /        o\\","<>    )      >","  \\_________/","      \\_/"],
+["       _","   ___/ \\__","/ /        o\\"," >    )      >","\\ \\_________/","      \\_/"]
 ];
+const mirror={"<":">",">":"<","/":"\\","\\":"/","(":")",")":"("};
 export function drawFish(ctx,x,y,dir,phase,color,eating){
- ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
- const sway=Math.sin(phase*8),fin=Math.sin(phase*5);
- ctx.rotate(Math.sin(phase*2)*.045);
- ctx.font='9px monospace';ctx.textAlign='left';ctx.textBaseline='middle';
- const cw=ctx.measureText('M').width;
+ const rows=frames[Math.floor(phase*5)%3];
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(phase*2)*.025);
+ ctx.font='12px monospace';ctx.textAlign='left';ctx.textBaseline='middle';
+ const cw=ctx.measureText('M').width,w=15;
  for(let r=0;r<rows.length;r++){
-  for(let c=0;c<rows[r].length;c++){
-   let ch=rows[r][c];if(ch===' ')continue;
-   let dx=(c-12)*cw,dy=(r-3.5)*9;
-   if(c<7){dx+=sway*(7-c)*.48;dy+=sway*(7-c)*.45;}
-   if(r===0||r===7)dy+=fin*2;
-   if(eating&&r===4&&c===23)ch='O';
-   ctx.globalAlpha*=ch==='.'?.43:ch===':'?.68:1;
-   ctx.fillStyle=ch==='o'?'#ffffff':color;
-   ctx.fillText(ch,dx,dy);
-   ctx.globalAlpha/=ch==='.'?.43:ch===':'?.68:1;
+  let line=rows[r].padEnd(w,' ');
+  if(eating&&r===3&&Math.sin(phase*8)>0)line=line.replace(/>(\s*)$/,'o$1');
+  if(dir<0)line=[...line].reverse().map(c=>mirror[c]||c).join('');
+  for(let c=0;c<w;c++){
+   const ch=line[c];if(ch===' ')continue;
+   ctx.fillStyle=ch==='o'?'#eafff5':color;
+   ctx.fillText(ch,(c-w/2)*cw,(r-2.5)*12);
   }
  }
  ctx.restore();
